@@ -170,9 +170,10 @@ public final class Incident {
                                         UUID assigneeId, Instant createdAt,
                                         Instant acknowledgedAt, Instant restoredAt,
                                         Instant resolvedAt, Instant closedAt, long version) {
+        IncidentPriority persistedPriority = Objects.requireNonNull(priority, "priority");
         Incident incident = new Incident(id, tenantId, reporterId, title, description, category,
-                impact, urgency, (i, u) -> Objects.requireNonNull(priority, "priority"), createdAt);
-        incident.priority = Objects.requireNonNull(priority, "priority");
+                impact, urgency, (i, u) -> persistedPriority, createdAt);
+        incident.priority = persistedPriority;
         incident.status = Objects.requireNonNull(status, "status");
         incident.assigneeId = assigneeId;
         incident.acknowledgedAt = acknowledgedAt;
