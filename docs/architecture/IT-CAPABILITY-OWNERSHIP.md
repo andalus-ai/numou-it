@@ -34,6 +34,7 @@ The repository must support both:
 | Document content, storage, versioning and retention | `numou-document` | Store document references and domain metadata only |
 | Notifications and delivery channels | `numou-notification` | Emit domain notifications through contracts |
 | Workflow runtime/orchestration | Canonical Numou workflow capability | Define IT process semantics; delegate orchestration |
+| Budget plans, allocations, budget balances and budget control | `numou-budget` | Consume budget references and decision outcomes; do not own budget plans or balances |
 | Money, billing, accounting and payments | `numou-finance` | Publish charge/cost references only when needed; do not own ledger or Money |
 
 If another canonical Numou repository is later established for ITSM, CMDB or release governance, reassess this table before creating overlapping implementations.
@@ -129,7 +130,7 @@ Numou IT is not:
 - a developer portal, API catalog or CI/CD runner;
 - a generic customer support platform;
 - an asset/inventory master;
-- an identity, authorization, document, notification, finance or workflow engine;
+- an identity, authorization, document, notification, finance, budget or workflow engine;
 - an observability/telemetry backend.
 
 ## 8. Readiness criteria before implementation
