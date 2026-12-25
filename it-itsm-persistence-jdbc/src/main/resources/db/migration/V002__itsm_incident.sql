@@ -24,7 +24,14 @@ CREATE TABLE itsm_incident (
     CHECK (status NOT IN ('ACKNOWLEDGED', 'INVESTIGATING', 'RESTORED', 'RESOLVED', 'CLOSED') OR acknowledged_at IS NOT NULL),
     CHECK (status NOT IN ('RESTORED', 'RESOLVED', 'CLOSED') OR restored_at IS NOT NULL),
     CHECK (status NOT IN ('RESOLVED', 'CLOSED') OR resolved_at IS NOT NULL),
-    CHECK (status <> 'CLOSED' OR closed_at IS NOT NULL)
+    CHECK (status <> 'CLOSED' OR closed_at IS NOT NULL),
+    CHECK (
+        (status = 'NEW' AND acknowledged_at IS NULL AND restored_at IS NULL AND resolved_at IS NULL AND closed_at IS NULL)
+        OR (status IN ('ACKNOWLEDGED', 'INVESTIGATING') AND acknowledged_at IS NOT NULL AND restored_at IS NULL AND resolved_at IS NULL AND closed_at IS NULL)
+        OR (status = 'RESTORED' AND acknowledged_at IS NOT NULL AND restored_at IS NOT NULL AND resolved_at IS NULL AND closed_at IS NULL)
+        OR (status = 'RESOLVED' AND acknowledged_at IS NOT NULL AND restored_at IS NOT NULL AND resolved_at IS NOT NULL AND closed_at IS NULL)
+        OR (status = 'CLOSED' AND acknowledged_at IS NOT NULL AND restored_at IS NOT NULL AND resolved_at IS NOT NULL AND closed_at IS NOT NULL)
+    )
 );
 
 CREATE INDEX ix_itsm_incident_tenant_status_created
