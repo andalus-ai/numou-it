@@ -3,13 +3,13 @@ package tech.kayys.numou.it.itsm.incident.application;
 import tech.kayys.numou.it.itsm.incident.Incident;
 import tech.kayys.numou.it.itsm.incident.IncidentId;
 import tech.kayys.numou.it.itsm.incident.IncidentPriorityPolicy;
+import tech.kayys.numou.it.itsm.application.ApplicationPorts;
+import tech.kayys.numou.it.itsm.application.ExecutionContext;
 
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
-import static tech.kayys.numou.it.itsm.incident.application.IncidentApplicationPorts.*;
 
 /**
  * Framework-neutral incident use cases. Runtime adapters provide trusted context,
@@ -23,16 +23,16 @@ public final class IncidentApplicationService {
     private final Repository repository;
     private final Authorization authorization;
     private final AssigneePolicy assigneePolicy;
-    private final UnitOfWork unitOfWork;
-    private final Idempotency idempotency;
-    private final Audit audit;
-    private final Events events;
+    private final ApplicationPorts.UnitOfWork unitOfWork;
+    private final ApplicationPorts.Idempotency idempotency;
+    private final ApplicationPorts.Audit audit;
+    private final ApplicationPorts.Events events;
     private final IncidentPriorityPolicy priorityPolicy;
     private final Clock clock;
 
     public IncidentApplicationService(Repository repository, Authorization authorization,
-                                      AssigneePolicy assigneePolicy, UnitOfWork unitOfWork,
-                                      Idempotency idempotency, Audit audit, Events events,
+                                      IncidentApplicationPorts.AssigneePolicy assigneePolicy, ApplicationPorts.UnitOfWork unitOfWork,
+                                      ApplicationPorts.Idempotency idempotency, ApplicationPorts.Audit audit, ApplicationPorts.Events events,
                                       IncidentPriorityPolicy priorityPolicy, Clock clock) {
         this.repository = Objects.requireNonNull(repository);
         this.authorization = Objects.requireNonNull(authorization);
@@ -56,7 +56,7 @@ public final class IncidentApplicationService {
                             command.category(), command.impact(), command.urgency(),
                             priorityPolicy, clock.instant());
                     repository.save(incident, -1);
-                    audit.record(new AuditRecord(context.tenantId(), context.actorId(), "INCIDENT_REGISTERED",
+                    audit.record(new ApplicationPorts.AuditRecord(context.tenantId(), context.actorId(), "INCIDENT_REGISTERED",
                             incident.id().value().toString(), incident.version(), context.correlationId()));
                     events.append(List.of(event(context, "IncidentRegistered", incident)));
                     return incident;
@@ -73,7 +73,7 @@ public final class IncidentApplicationService {
                     requireExpectedVersion(incident, command.expectedVersion());
                     incident.acknowledge(context.actorId(), clock.instant());
                     repository.save(incident, command.expectedVersion());
-                    audit.record(new AuditRecord(context.tenantId(), context.actorId(), "INCIDENT_ACKNOWLEDGED",
+                    audit.record(new ApplicationPorts.AuditRecord(context.tenantId(), context.actorId(), "INCIDENT_ACKNOWLEDGED",
                             incident.id().value().toString(), incident.version(), context.correlationId()));
                     events.append(List.of(event(context, "IncidentAcknowledged", incident)));
                     return incident;
@@ -91,7 +91,7 @@ public final class IncidentApplicationService {
                     assigneePolicy.requireAssignable(context.tenantId(), command.assigneeId());
                     incident.assign(context.actorId(), command.assigneeId());
                     repository.save(incident, command.expectedVersion());
-                    audit.record(new AuditRecord(context.tenantId(), context.actorId(), "INCIDENT_ASSIGNED",
+                    audit.record(new ApplicationPorts.AuditRecord(context.tenantId(), context.actorId(), "INCIDENT_ASSIGNED",
                             incident.id().value().toString(), incident.version(), context.correlationId()));
                     events.append(List.of(event(context, "IncidentAssigned", incident)));
                     return incident;
@@ -119,8 +119,8 @@ public final class IncidentApplicationService {
         }
     }
 
-    private static IncidentEvent event(ExecutionContext context, String type, Incident incident) {
-        return new IncidentEvent(context.tenantId(), type, incident.id().value().toString(),
+    private static ApplicationPorts.DomainEvent event(ExecutionContext context, String type, Incident incident) {
+        return new ApplicationPorts.DomainEvent(context.tenantId(), type, incident.id().value().toString(),
                 incident.version(), context.correlationId());
     }
 }
