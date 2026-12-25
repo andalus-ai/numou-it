@@ -17,5 +17,8 @@
     <module>it-itsm-incident-application</module>
     <module>it-itsm-problem-domain</module>
     <module>it-itsm-change-domain</module>
+    <module>it-itsm-application-kernel</module>
+    <module>it-itsm-problem-application</module>
+    <module>it-itsm-change-application</module>
   </modules>
 </project>
