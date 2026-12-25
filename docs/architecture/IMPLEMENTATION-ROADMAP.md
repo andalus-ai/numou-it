@@ -92,10 +92,18 @@ Exit criteria:
 - Application module depends on the domain only.
 
 ## M05 — Problem and change enablement
-- Link incidents to problems without collapsing their lifecycles.
-- Track known errors, workarounds and root-cause evidence.
-- Implement change proposals, risk/impact assessment, approvals, change windows, implementation evidence and post-implementation review.
-- Link to Project remediation work and Developer release/build evidence.
+Status: initial domain models implemented; application orchestration and adapters remain outstanding.
+
+Implemented:
+- Separate Problem aggregate with incident references, investigation, root-cause and workaround records, known-error state, resolution and closure.
+- Separate Change aggregate with assessment, risk classification, approval/rejection, bounded scheduling window, implementation evidence reference and post-implementation review.
+- Domain tests for key lifecycle constraints.
+
+Remaining:
+- Add tenant-scoped application use cases, authorization and separation-of-duties policies.
+- Add change-window collision/calendar policy through a dedicated policy port.
+- Define immutable approval/rejection decision history and audit/outbox integration.
+- Link to Project remediation work and Developer release/build evidence through versioned public references only.
 
 Exit criteria:
 - Independent lifecycles and explicit relationship cardinality.
