@@ -61,6 +61,7 @@ public final class ServiceApplicationService {
         Objects.requireNonNull(c); required(cmd.idempotencyKey(),"idempotencyKey");
         return idempotency.execute(c.tenantId(),"itsm.service.relationship.add",cmd.idempotencyKey(),fingerprint(cmd),ConfigurationRelationship.class,()->unitOfWork.execute(()->{
             ItService source=load(c,cmd.sourceId()); authorization.require(c,"itsm.service.relationship.add",source.id());
+            if(source.version()!=cmd.sourceVersion()) throw new IllegalStateException("Source service version conflict");
             ConfigurationNodeRef target=switch(cmd.targetType()) {
                 case IT_SERVICE -> { ItService targetService=load(c,cmd.targetId()); yield ConfigurationNodeRef.service(targetService.id(),targetService.version()); }
                 case ASSET_REFERENCE -> ConfigurationNodeRef.asset(cmd.targetId(),externalRefs.requireVisibleAsset(c.tenantId(),cmd.targetId()));
@@ -73,9 +74,10 @@ public final class ServiceApplicationService {
             relationships.save(c.tenantId(),relationship); record(c,relationship.id(),relationship.version(),"CONFIGURATION_RELATIONSHIP_ADDED"); return relationship;
         }));
     }
-    public ServiceImpactAnalyzer.ImpactResult analyzeImpact(ExecutionContext c,UUID changedNodeId,int maxDepth) {
-        authorization.require(c,"itsm.service.impact.read",changedNodeId);
-        return ServiceImpactAnalyzer.analyze(c.tenantId(),changedNodeId,relationships.activeSnapshot(c.tenantId()),maxDepth);
+    public ServiceImpactAnalyzer.ImpactResult analyzeImpact(ExecutionContext c,ConfigurationNodeRef changedNode,int maxDepth) {
+        Objects.requireNonNull(c); Objects.requireNonNull(changedNode);
+        authorization.require(c,"itsm.service.impact.read",changedNode.id());
+        return ServiceImpactAnalyzer.analyze(c.tenantId(),changedNode,relationships.activeSnapshot(c.tenantId()),maxDepth);
     }
     private ItService mutateService(ExecutionContext c,ServiceCommands.ServiceTransition cmd,String op,java.util.function.Consumer<ItService> action,String event) {
         return idempotency.execute(c.tenantId(),op,cmd.idempotencyKey(),fingerprint(cmd),ItService.class,()->unitOfWork.execute(()->{
