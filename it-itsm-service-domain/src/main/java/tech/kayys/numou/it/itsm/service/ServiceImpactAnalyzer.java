@@ -24,7 +24,10 @@ public final class ServiceImpactAnalyzer {
         while(!queue.isEmpty()) {
             NodeDepth current=queue.removeFirst();
             List<ConfigurationNodeRef> next=dependents.getOrDefault(NodeIdentity.of(current.node()),List.of());
-            if(current.depth()>=maxDepth) { if(!next.isEmpty()) depthLimited=true; continue; }
+            if(current.depth()>=maxDepth) {
+                if(next.stream().anyMatch(node -> !visited.contains(NodeIdentity.of(node)))) depthLimited=true;
+                continue;
+            }
             for(ConfigurationNodeRef dependent:next) {
                 if(!visited.add(NodeIdentity.of(dependent))){cycleDetected=true;continue;}
                 int depth=current.depth()+1; impacted.put(dependent,depth); queue.addLast(new NodeDepth(dependent,depth));
