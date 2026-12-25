@@ -14,6 +14,18 @@ Candidate capability areas (not a claim that these are implemented):
 
 Consume generic project lifecycle, work items, milestones, dependencies, scheduling and portfolio from [numou-project](https://github.com/andalus-ai/numou-project). Reuse canonical Identity/Security, Workforce, Document, Notification, Workflow, Asset and other Numou capabilities.
 
+## Initial implementation
+
+The first vertical slice is the framework-neutral ITSM incident domain in
+[`it-itsm-incident-domain`](it-itsm-incident-domain). It contains incident
+identity, impact/urgency classification, configurable priority policy and the
+initial incident lifecycle. Persistence, APIs, authorization adapters and event
+publication are intentionally not included yet.
+
+Budget plans, allocations and balances belong to
+[`numou-budget`](https://github.com/andalus-ai/numou-budget). Numou IT may
+reference budget decisions but must not duplicate budget ownership.
+
 ## Architecture documents
 - [Capability ownership and domain boundaries](docs/architecture/IT-CAPABILITY-OWNERSHIP.md)
 - [Architecture decisions](docs/architecture/DECISIONS.md)
