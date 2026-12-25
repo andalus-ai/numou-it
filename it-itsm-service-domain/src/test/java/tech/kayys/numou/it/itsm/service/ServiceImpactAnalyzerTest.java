@@ -17,10 +17,17 @@ class ServiceImpactAnalyzerTest {
         assertThat(result.cycleDetected()).isTrue();
         assertThat(result.depthLimited()).isTrue();
     }
+    @Test void nodeIdentityIgnoresSnapshotVersionButKeepsNodeType() {
+        UUID tenant=UUID.randomUUID(), changed=UUID.randomUUID(), dependent=UUID.randomUUID();
+        var rel= new ConfigurationRelationship(UUID.randomUUID(),tenant,ConfigurationNodeRef.service(dependent,4),
+            ConfigurationNodeRef.service(changed,2),ConfigurationRelationshipType.DEPENDS_ON,Instant.now(),null,0);
+        var result=ServiceImpactAnalyzer.analyze(tenant,ConfigurationNodeRef.service(changed,9),List.of(rel),2);
+        assertThat(result.impactedNodes()).containsKey(ConfigurationNodeRef.service(dependent,4));
+    }
     @Test void ignoresRelationshipsFromOtherTenants() {
         UUID tenant=UUID.randomUUID(), other=UUID.randomUUID(), a=UUID.randomUUID(), b=UUID.randomUUID();
         var result=ServiceImpactAnalyzer.analyze(tenant,ConfigurationNodeRef.service(b,0),List.of(relationship(other,a,b,Instant.now())),3);
-        assertThat(result.impactedServiceDepths()).isEmpty();
+        assertThat(result.impactedNodes()).isEmpty();
     }
     private static ConfigurationRelationship relationship(UUID tenant,UUID source,UUID target,Instant at) {
         return new ConfigurationRelationship(UUID.randomUUID(),tenant,ConfigurationNodeRef.service(source,0),
