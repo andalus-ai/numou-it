@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import static tech.kayys.numou.it.itsm.incident.application.IncidentApplicationPorts.*;
+
 /**
  * Framework-neutral incident use cases. Runtime adapters provide trusted context,
  * persistence, authorization, transaction and outbox implementations.
