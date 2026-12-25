@@ -113,9 +113,13 @@ public final class Incident {
                          IncidentPriorityPolicy policy) {
         requireActor(actorId);
         requireNotClosed();
-        this.impact = Objects.requireNonNull(impact, "impact");
-        this.urgency = Objects.requireNonNull(urgency, "urgency");
-        this.priority = Objects.requireNonNull(policy, "policy").determine(impact, urgency);
+        IncidentImpact nextImpact = Objects.requireNonNull(impact, "impact");
+        IncidentUrgency nextUrgency = Objects.requireNonNull(urgency, "urgency");
+        IncidentPriority nextPriority = Objects.requireNonNull(policy, "policy")
+                .determine(nextImpact, nextUrgency);
+        this.impact = nextImpact;
+        this.urgency = nextUrgency;
+        this.priority = nextPriority;
         changed(actorId);
     }
 
