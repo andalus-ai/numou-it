@@ -79,7 +79,19 @@ Exit criteria:
 - Persistence constraints/migration tests.
 - Outbox publication and consumer deduplication tests.
 
-## M04 — Problem and change enablement
+## M04 — Incident application boundary
+- Add framework-neutral incident commands and use cases around the domain aggregate.
+- Resolve tenant and actor context from trusted runtime authentication; never trust request-supplied tenant/actor identifiers.
+- Define ports for tenant-scoped persistence, authorization, assignee eligibility, unit of work, idempotency, audit and transactional event/outbox append.
+- Enforce expected aggregate versions and tenant-scoped reads at the application boundary.
+- Keep HTTP, Quarkus, database and provider adapters outside the application module.
+
+Exit criteria:
+- Use-case tests cover authorization, tenant isolation, idempotent replay, stale versions and transactional rollback.
+- Audit and event records commit atomically with aggregate changes through the adapter's unit-of-work/outbox implementation.
+- Application module depends on the domain only.
+
+## M05 — Problem and change enablement
 - Link incidents to problems without collapsing their lifecycles.
 - Track known errors, workarounds and root-cause evidence.
 - Implement change proposals, risk/impact assessment, approvals, change windows, implementation evidence and post-implementation review.
@@ -90,7 +102,7 @@ Exit criteria:
 - Change collision/calendar policy and concurrency tests.
 - Auditable approvals and immutable decision history.
 
-## M05 — Service portfolio and configuration relationships
+## M06 — Service portfolio and configuration relationships
 - Define service and service-offering ownership.
 - Model service dependencies and configuration relationships.
 - Reference Asset records; do not duplicate asset master data.
@@ -101,7 +113,7 @@ Exit criteria:
 - No hidden cross-repository joins.
 - Impact analysis tests for cycles, stale references and tenant isolation.
 
-## M06 — Release and operational readiness governance
+## M07 — Release and operational readiness governance
 - Own release approval, risk acceptance, change-window alignment, rollback readiness and operational acceptance.
 - Consume repository/build/deployment evidence from Numou Developer.
 - Keep provider-specific integrations and execution adapters outside the IT domain.
@@ -111,7 +123,7 @@ Exit criteria:
 - Approval and policy tests.
 - Evidence provenance and replay-safe ingestion.
 
-## M07 — Service-level management and reporting
+## M08 — Service-level management and reporting
 - Define service calendars, SLO/SLA policy, measurement windows and breach evaluation.
 - Consume measurements from supported observability/telemetry sources.
 - Keep raw telemetry and time-series storage outside this repository.
@@ -121,7 +133,7 @@ Exit criteria:
 - Reproducible breach calculations and policy versioning.
 - Data retention and privacy requirements documented.
 
-## M08 — Runtime adapters and product composition
+## M09 — Runtime adapters and product composition
 Only after domain contracts stabilize:
 - add Quarkus 4.x adapters using the shared Numou platform;
 - add PostgreSQL persistence and migrations;
