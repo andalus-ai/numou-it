@@ -16,11 +16,7 @@ Consume generic project lifecycle, work items, milestones, dependencies, schedul
 
 ## Initial implementation
 
-The first vertical slice is the framework-neutral ITSM incident domain in
-[`it-itsm-incident-domain`](it-itsm-incident-domain). It contains incident
-identity, impact/urgency classification, configurable priority policy and the
-initial incident lifecycle. Persistence, APIs, authorization adapters and event
-publication are intentionally not included yet.
+The initial vertical slice includes the framework-neutral ITSM incident domain and application boundary. The JDBC runtime foundation now provides a shared transaction context, transactional audit append and outbox envelope append. Aggregate repositories, REST/security adapters and outbox delivery workers remain follow-up work.
 
 Budget plans, allocations and balances belong to
 [`numou-budget`](https://github.com/andalus-ai/numou-budget). Numou IT may
