@@ -122,7 +122,7 @@ Implemented:
 Remaining:
 - Persist immutable approval/rejection decision history in the Change aggregate.
 - Add focused application tests for tenant isolation, denied authorization, idempotent replay, stale versions, rollback and policy enforcement.
-- Refactor Incident application to consume the shared application kernel rather than retain its original local execution-context/port definitions.
+- Refactor Incident application to consume the shared application kernel rather than retain its original local execution-context/port definitions. (M11 PR open.)
 - Ensure adapters implement audit and outbox append in the same transaction as aggregate persistence.
 
 Exit criteria:
@@ -223,3 +223,26 @@ Remaining:
 - Add Testcontainers rollback, concurrency, migration and outbox contract tests.
 
 Do not create every candidate Maven module up front. Split adapters only when independent lifecycle, persistence, release cadence or composition needs justify it.
+
+## M12 — Tenant-scoped incident PostgreSQL persistence
+
+Status: initial JDBC incident repository and aggregate reconstitution implemented; database integration verification remains outstanding.
+
+Implemented:
+- PostgreSQL incident table keyed by (tenant_id, incident_id), with tenant-scoped status and assignee indexes.
+- JDBC repository uses tenant-qualified lookup and update predicates.
+- Optimistic update requires the expected persisted version and exactly one aggregate version increment.
+- Aggregate reconstitution restores persisted lifecycle state without replaying commands and validates required/ordered lifecycle timestamps.
+- Incident persistence uses the shared JDBC transaction context, allowing aggregate writes, audit append and outbox append to commit or roll back together.
+- Domain tests cover persisted aggregate reconstitution and invalid lifecycle timestamps.
+
+Remaining:
+- Add Testcontainers PostgreSQL tests for migrations, tenant isolation, inserts, updates, stale writes and rollback across incident/audit/outbox.
+- Verify PostgreSQL driver behavior and migration execution under the selected Quarkus runtime.
+- Add repository integration coverage for malformed/corrupt persisted rows and schema compatibility.
+- Add repository-level paging/filtering contracts without exposing cross-tenant query paths.
+
+Exit criteria:
+- Cross-tenant reads and writes are impossible through repository APIs and SQL predicates.
+- Concurrent updates fail deterministically without partial audit/outbox writes.
+- A clean consumer build applies migrations and passes PostgreSQL integration tests.

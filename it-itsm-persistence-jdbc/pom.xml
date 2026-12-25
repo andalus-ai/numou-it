@@ -5,6 +5,8 @@
   <artifactId>numou-it-itsm-persistence-jdbc</artifactId>
   <name>Numou ITSM JDBC Persistence</name>
   <dependencies>
+    <dependency><groupId>tech.kayys.numou</groupId><artifactId>numou-it-itsm-incident-application</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>tech.kayys.numou</groupId><artifactId>numou-it-itsm-incident-domain</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>tech.kayys.numou</groupId><artifactId>numou-it-itsm-application-kernel</artifactId><version>${project.version}</version></dependency>
   </dependencies>
 </project>
