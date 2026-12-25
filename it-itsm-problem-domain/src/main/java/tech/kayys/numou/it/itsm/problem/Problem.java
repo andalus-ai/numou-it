@@ -12,6 +12,7 @@ public final class Problem {
     private final UUID tenantId;
     private final UUID reporterId;
     private final Instant createdAt;
+    private final String problemStatement;
     private final Set<UUID> relatedIncidentIds = new LinkedHashSet<>();
     private ProblemStatus status = ProblemStatus.OPEN;
     private String rootCause;
@@ -20,15 +21,20 @@ public final class Problem {
     private Instant closedAt;
     private long version;
 
-    private Problem(UUID id, UUID tenantId, UUID reporterId, Instant createdAt) {
+    private Problem(UUID id, UUID tenantId, UUID reporterId, String problemStatement, Instant createdAt) {
         this.id = Objects.requireNonNull(id);
         this.tenantId = Objects.requireNonNull(tenantId);
         this.reporterId = Objects.requireNonNull(reporterId);
+        this.problemStatement = requireText(problemStatement, "problemStatement", 4000);
         this.createdAt = Objects.requireNonNull(createdAt);
     }
 
     public static Problem open(UUID id, UUID tenantId, UUID reporterId, Instant createdAt) {
-        return new Problem(id, tenantId, reporterId, createdAt);
+        return new Problem(id, tenantId, reporterId, "Unspecified problem", createdAt);
+    }
+
+    public static Problem open(UUID id, UUID tenantId, UUID reporterId, String problemStatement, Instant createdAt) {
+        return new Problem(id, tenantId, reporterId, problemStatement, createdAt);
     }
 
     public void linkIncident(UUID incidentId) {
@@ -105,6 +111,7 @@ public final class Problem {
     public UUID tenantId() { return tenantId; }
     public UUID reporterId() { return reporterId; }
     public Instant createdAt() { return createdAt; }
+    public String problemStatement() { return problemStatement; }
     public Set<UUID> relatedIncidentIds() { return Set.copyOf(relatedIncidentIds); }
     public ProblemStatus status() { return status; }
     public String rootCause() { return rootCause; }
