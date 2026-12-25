@@ -29,13 +29,12 @@ public final class IncidentCommands {
     }
 
     public record Assign(UUID incidentId, UUID assigneeId, long expectedVersion,
-                         String idempotencyKey, String requestFingerprint) {
+                         String idempotencyKey) {
         public Assign {
             Objects.requireNonNull(incidentId, "incidentId");
             Objects.requireNonNull(assigneeId, "assigneeId");
             requireVersion(expectedVersion);
             requireKey(idempotencyKey);
-            requireKey(requestFingerprint);
         }
     }
 
