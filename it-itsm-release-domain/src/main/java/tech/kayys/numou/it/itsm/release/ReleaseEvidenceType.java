@@ -1,0 +1,2 @@
+package tech.kayys.numou.it.itsm.release;
+public enum ReleaseEvidenceType { BUILD, TEST, SECURITY, DEPLOYMENT, ROLLBACK_PLAN, CHANGE_APPROVAL, SERVICE_IMPACT, OPERATIONS_RUNBOOK, MONITORING, OTHER }
