@@ -9,24 +9,22 @@ import java.util.UUID;
 public final class IncidentCommands {
     private IncidentCommands() {}
 
-    public record Register(String idempotencyKey, String requestFingerprint,
+    public record Register(String idempotencyKey,
                            String title, String description, String category,
                            IncidentImpact impact, IncidentUrgency urgency) {
         public Register {
             requireKey(idempotencyKey);
-            requireKey(requestFingerprint);
             Objects.requireNonNull(impact, "impact");
             Objects.requireNonNull(urgency, "urgency");
         }
     }
 
     public record Acknowledge(UUID incidentId, long expectedVersion,
-                              String idempotencyKey, String requestFingerprint) {
+                              String idempotencyKey) {
         public Acknowledge {
             Objects.requireNonNull(incidentId, "incidentId");
             requireVersion(expectedVersion);
             requireKey(idempotencyKey);
-            requireKey(requestFingerprint);
         }
     }
 
