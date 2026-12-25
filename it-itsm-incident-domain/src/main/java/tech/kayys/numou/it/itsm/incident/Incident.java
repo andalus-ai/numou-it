@@ -187,18 +187,20 @@ public final class Incident {
     }
 
     private void validatePersistedState() {
-        if (status.ordinal() >= IncidentStatus.ACKNOWLEDGED.ordinal() && acknowledgedAt == null)
-            throw new IllegalArgumentException("acknowledgedAt is required for persisted status " + status);
-        if (status.ordinal() >= IncidentStatus.RESTORED.ordinal() && restoredAt == null)
-            throw new IllegalArgumentException("restoredAt is required for persisted status " + status);
-        if (status.ordinal() >= IncidentStatus.RESOLVED.ordinal() && resolvedAt == null)
-            throw new IllegalArgumentException("resolvedAt is required for persisted status " + status);
-        if (status == IncidentStatus.CLOSED && closedAt == null)
-            throw new IllegalArgumentException("closedAt is required for CLOSED incidents");
+        boolean validLifecycle = switch (status) {
+            case NEW -> acknowledgedAt == null && restoredAt == null && resolvedAt == null && closedAt == null;
+            case ACKNOWLEDGED, INVESTIGATING ->
+                    acknowledgedAt != null && restoredAt == null && resolvedAt == null && closedAt == null;
+            case RESTORED -> acknowledgedAt != null && restoredAt != null && resolvedAt == null && closedAt == null;
+            case RESOLVED -> acknowledgedAt != null && restoredAt != null && resolvedAt != null && closedAt == null;
+            case CLOSED -> acknowledgedAt != null && restoredAt != null && resolvedAt != null && closedAt != null;
+        };
+        if (!validLifecycle)
+            throw new IllegalArgumentException("Persisted lifecycle timestamps do not match status " + status);
         if (acknowledgedAt != null && acknowledgedAt.isBefore(createdAt)
-                || restoredAt != null && acknowledgedAt != null && restoredAt.isBefore(acknowledgedAt)
-                || resolvedAt != null && restoredAt != null && resolvedAt.isBefore(restoredAt)
-                || closedAt != null && resolvedAt != null && closedAt.isBefore(resolvedAt))
+                || restoredAt != null && restoredAt.isBefore(acknowledgedAt)
+                || resolvedAt != null && resolvedAt.isBefore(restoredAt)
+                || closedAt != null && closedAt.isBefore(resolvedAt))
             throw new IllegalArgumentException("persisted lifecycle timestamps are out of order");
     }
 
