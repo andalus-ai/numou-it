@@ -75,6 +75,41 @@ class IncidentTest {
     }
 
     @Test
+    void reconstitutesPersistedLifecycleWithoutReplayingCommands() {
+        UUID id = UUID.randomUUID();
+        UUID tenant = UUID.randomUUID();
+        UUID reporter = UUID.randomUUID();
+        UUID assignee = UUID.randomUUID();
+        Instant acknowledged = NOW.plusSeconds(1);
+        Instant restored = NOW.plusSeconds(2);
+        Instant resolved = NOW.plusSeconds(3);
+
+        Incident restoredIncident = Incident.reconstitute(
+                IncidentId.of(id), tenant, reporter, "API outage", "Production API unavailable",
+                "availability", IncidentImpact.HIGH, IncidentUrgency.HIGH,
+                IncidentPriority.P1, IncidentStatus.RESOLVED, assignee, NOW,
+                acknowledged, restored, resolved, null, 4);
+
+        assertThat(restoredIncident.id()).isEqualTo(IncidentId.of(id));
+        assertThat(restoredIncident.tenantId()).isEqualTo(tenant);
+        assertThat(restoredIncident.reporterId()).isEqualTo(reporter);
+        assertThat(restoredIncident.assigneeId()).isEqualTo(assignee);
+        assertThat(restoredIncident.status()).isEqualTo(IncidentStatus.RESOLVED);
+        assertThat(restoredIncident.version()).isEqualTo(4);
+        assertThat(restoredIncident.resolvedAt()).isEqualTo(resolved);
+    }
+
+    @Test
+    void rejectsInconsistentPersistedLifecycleTimestamps() {
+        assertThatThrownBy(() -> Incident.reconstitute(
+                IncidentId.newId(), UUID.randomUUID(), UUID.randomUUID(),
+                "API outage", "Production API unavailable", "availability",
+                IncidentImpact.HIGH, IncidentUrgency.HIGH, IncidentPriority.P1,
+                IncidentStatus.CLOSED, null, NOW, null, null, null, null, 3))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void reassessmentRecomputesPriority() {
         Incident incident = incident();
         incident.reassess(UUID.randomUUID(), IncidentImpact.LOW,

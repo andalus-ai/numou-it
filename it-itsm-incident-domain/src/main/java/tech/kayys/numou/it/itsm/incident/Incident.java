@@ -158,6 +158,52 @@ public final class Incident {
         return value.trim();
     }
 
+
+    /**
+     * Reconstitutes a persisted aggregate without replaying lifecycle commands.
+     * Intended for repository adapters; all persisted invariants are validated here.
+     */
+    public static Incident reconstitute(IncidentId id, UUID tenantId, UUID reporterId,
+                                        String title, String description, String category,
+                                        IncidentImpact impact, IncidentUrgency urgency,
+                                        IncidentPriority priority, IncidentStatus status,
+                                        UUID assigneeId, Instant createdAt,
+                                        Instant acknowledgedAt, Instant restoredAt,
+                                        Instant resolvedAt, Instant closedAt, long version) {
+        IncidentPriority persistedPriority = Objects.requireNonNull(priority, "priority");
+        Incident incident = new Incident(id, tenantId, reporterId, title, description, category,
+                impact, urgency, (i, u) -> persistedPriority, createdAt);
+        incident.priority = persistedPriority;
+        incident.status = Objects.requireNonNull(status, "status");
+        incident.assigneeId = assigneeId;
+        incident.acknowledgedAt = acknowledgedAt;
+        incident.restoredAt = restoredAt;
+        incident.resolvedAt = resolvedAt;
+        incident.closedAt = closedAt;
+        if (version < 0) throw new IllegalArgumentException("version must be non-negative");
+        incident.version = version;
+        incident.validatePersistedState();
+        return incident;
+    }
+
+    private void validatePersistedState() {
+        boolean validLifecycle = switch (status) {
+            case NEW -> acknowledgedAt == null && restoredAt == null && resolvedAt == null && closedAt == null;
+            case ACKNOWLEDGED, INVESTIGATING ->
+                    acknowledgedAt != null && restoredAt == null && resolvedAt == null && closedAt == null;
+            case RESTORED -> acknowledgedAt != null && restoredAt != null && resolvedAt == null && closedAt == null;
+            case RESOLVED -> acknowledgedAt != null && restoredAt != null && resolvedAt != null && closedAt == null;
+            case CLOSED -> acknowledgedAt != null && restoredAt != null && resolvedAt != null && closedAt != null;
+        };
+        if (!validLifecycle)
+            throw new IllegalArgumentException("Persisted lifecycle timestamps do not match status " + status);
+        if (acknowledgedAt != null && acknowledgedAt.isBefore(createdAt)
+                || restoredAt != null && restoredAt.isBefore(acknowledgedAt)
+                || resolvedAt != null && resolvedAt.isBefore(restoredAt)
+                || closedAt != null && closedAt.isBefore(resolvedAt))
+            throw new IllegalArgumentException("persisted lifecycle timestamps are out of order");
+    }
+
     public IncidentId id() { return id; }
     public UUID tenantId() { return tenantId; }
     public UUID reporterId() { return reporterId; }

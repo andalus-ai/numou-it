@@ -16,7 +16,7 @@ Consume generic project lifecycle, work items, milestones, dependencies, schedul
 
 ## Initial implementation
 
-The initial vertical slice includes the framework-neutral ITSM incident domain and application boundary. The JDBC runtime foundation provides a shared transaction context, transactional audit append and outbox envelope append. Incident application orchestration now reuses the shared ITSM application-kernel execution context, unit-of-work, idempotency, audit and event contracts.
+The initial vertical slice includes the framework-neutral ITSM incident domain and application boundary. The JDBC runtime foundation provides a shared transaction context, transactional audit append and outbox envelope append. Incident application orchestration now reuses the shared ITSM application-kernel execution context, unit-of-work, idempotency, audit and event contracts. PostgreSQL incident persistence uses tenant-qualified keys and optimistic version checks; audit and outbox writes can share the same JDBC transaction.
 
 Budget plans, allocations and balances belong to
 [`numou-budget`](https://github.com/andalus-ai/numou-budget). Numou IT may
