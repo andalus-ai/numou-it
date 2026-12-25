@@ -70,6 +70,10 @@ public final class JdbcIncidentRepository implements Repository {
     public void save(Incident incident, long expectedVersion) {
         Objects.requireNonNull(incident, "incident");
         if (expectedVersion < -1) throw new IllegalArgumentException("expectedVersion must be -1 for insert or non-negative for update");
+        if (expectedVersion == -1 && incident.version() != 0)
+            throw new IllegalArgumentException("A new incident must start at version 0");
+        if (expectedVersion >= 0 && incident.version() != expectedVersion + 1)
+            throw new IllegalArgumentException("An updated incident must advance exactly one version");
         try {
             if (expectedVersion == -1) insert(incident);
             else update(incident, expectedVersion);
