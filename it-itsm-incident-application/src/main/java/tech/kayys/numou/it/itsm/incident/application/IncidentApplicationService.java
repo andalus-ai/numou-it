@@ -50,7 +50,7 @@ public final class IncidentApplicationService {
         Objects.requireNonNull(command);
         authorization.requireCreate(context);
         return idempotency.execute(context.tenantId(), CREATE, command.idempotencyKey(),
-                command.requestFingerprint(), Incident.class, () -> unitOfWork.execute(() -> {
+                fingerprint(command), Incident.class, () -> unitOfWork.execute(() -> {
                     Incident incident = Incident.register(IncidentId.newId(), context.tenantId(),
                             context.actorId(), command.title(), command.description(),
                             command.category(), command.impact(), command.urgency(),
@@ -96,6 +96,16 @@ public final class IncidentApplicationService {
                     events.append(List.of(event(context, "IncidentAssigned", incident)));
                     return incident;
                 }));
+    }
+
+    private static String fingerprint(Object command) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(command.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is required by the Java platform", impossible);
+        }
     }
 
     private Incident load(ExecutionContext context, UUID id) {
