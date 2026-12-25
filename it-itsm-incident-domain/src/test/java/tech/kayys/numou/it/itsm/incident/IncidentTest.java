@@ -65,6 +65,16 @@ class IncidentTest {
     }
 
     @Test
+    void nullActorDoesNotPartiallyMutateIncident() {
+        Incident incident = incident();
+        assertThatThrownBy(() -> incident.acknowledge(null, NOW))
+                .isInstanceOf(NullPointerException.class);
+        assertThat(incident.status()).isEqualTo(IncidentStatus.NEW);
+        assertThat(incident.acknowledgedAt()).isNull();
+        assertThat(incident.version()).isZero();
+    }
+
+    @Test
     void reassessmentRecomputesPriority() {
         Incident incident = incident();
         incident.reassess(UUID.randomUUID(), IncidentImpact.LOW,
