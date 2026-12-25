@@ -22,5 +22,7 @@
     <module>it-itsm-change-application</module>
     <module>it-itsm-service-domain</module>
     <module>it-itsm-service-application</module>
+    <module>it-itsm-release-domain</module>
+    <module>it-itsm-release-application</module>
   </modules>
 </project>

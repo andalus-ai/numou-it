@@ -162,6 +162,28 @@ Exit criteria:
 - Approval and policy tests.
 - Evidence provenance and replay-safe ingestion.
 
+## M08 — Release and operational readiness governance
+Status: initial domain and application foundation implemented.
+
+Implemented:
+- Provider-neutral release readiness aggregate linked to an IT service and approved change reference.
+- Immutable source evidence references with type, source, external reference, source version, digest, observation time and actor.
+- Evidence tenant validation and duplicate-reference rejection.
+- Review, approval/rejection and operational acceptance lifecycle.
+- Separation of proposer and decision-maker; policy-driven mandatory evidence gates.
+- Framework-neutral application ports for authorization, service/change reference validation, persistence, idempotency, audit and events.
+
+Remaining:
+- Add append-only decision history and policy-version capture.
+- Add evidence revocation/supersession and source signature verification.
+- Add application tests for tenant isolation, authorization, idempotency, concurrency and transactional rollback.
+- Add persistence uniqueness constraints and align release scheduling with ITSM Change windows.
+
+Exit criteria:
+- Evidence provenance and replay-safe ingestion.
+- Approval policy tests and immutable decision history.
+- No provider SDKs or deployment execution in Numou IT.
+
 ## M09 — Service-level management and reporting
 - Define service calendars, SLO/SLA policy, measurement windows and breach evaluation.
 - Consume measurements from supported observability/telemetry sources.
