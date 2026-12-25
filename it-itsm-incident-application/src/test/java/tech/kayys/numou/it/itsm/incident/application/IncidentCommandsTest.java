@@ -22,7 +22,7 @@ class IncidentCommandsTest {
         assertThatThrownBy(() -> new IncidentCommands.Assign(null, UUID.randomUUID(),
                 0, "key")).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new IncidentCommands.Assign(UUID.randomUUID(), null,
-                0, "key", "fingerprint")).isInstanceOf(NullPointerException.class);
+                0, "key")).isInstanceOf(NullPointerException.class);
     }
 
     @Test
