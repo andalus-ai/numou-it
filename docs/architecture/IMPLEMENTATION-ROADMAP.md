@@ -131,15 +131,26 @@ Exit criteria:
 - Incident, Problem and Change share the same trusted execution-context and transaction conventions.
 
 ## M07 — Service portfolio and configuration relationships
-- Define service and service-offering ownership.
-- Model service dependencies and configuration relationships.
-- Reference Asset records; do not duplicate asset master data.
-- Support impact traversal with bounded depth, tenant filtering and cycle handling.
+Status: initial domain and application foundation implemented.
+
+Implemented:
+- IT service definition, ownership reference, criticality and lifecycle (draft, active, suspended, retired).
+- Service offerings with publication gated on active parent service.
+- Typed configuration node references for IT services, Numou Asset references and external configuration items; no asset master data is copied.
+- Versioned, tenant-scoped configuration relationships with effective-time boundaries.
+- Bounded impact traversal with tenant filtering, cycle detection and depth-limit reporting.
+- Framework-neutral application ports for service/offering persistence, authorization, external reference validation, transactional audit/events, and idempotency.
+
+Remaining:
+- Validate source and target reference versions against current authoritative records in adapters and reject stale links.
+- Add service/asset/CI referential-integrity tests and broader application tests for tenant isolation, authorization, idempotency, optimistic concurrency and transactional rollback.
+- Define relationship cardinality and permitted direction rules per relationship type.
+- Add persistence constraints and relationship history/closure use cases before production adapters.
 
 Exit criteria:
 - Referential integrity policy and relationship versioning.
-- No hidden cross-repository joins.
-- Impact analysis tests for cycles, stale references and tenant isolation.
+- No hidden cross-repository joins or copied Asset master data.
+- Impact analysis tests for cycles, stale references, depth limits and tenant isolation.
 
 ## M08 — Release and operational readiness governance
 - Own release approval, risk acceptance, change-window alignment, rollback readiness and operational acceptance.
