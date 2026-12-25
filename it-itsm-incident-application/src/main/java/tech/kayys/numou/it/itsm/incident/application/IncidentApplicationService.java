@@ -67,7 +67,7 @@ public final class IncidentApplicationService {
         Objects.requireNonNull(context);
         Objects.requireNonNull(command);
         return idempotency.execute(context.tenantId(), ACKNOWLEDGE, command.idempotencyKey(),
-                command.requestFingerprint(), Incident.class, () -> unitOfWork.execute(() -> {
+                fingerprint(command), Incident.class, () -> unitOfWork.execute(() -> {
                     Incident incident = load(context, command.incidentId());
                     authorization.require(context, ACKNOWLEDGE, incident);
                     requireExpectedVersion(incident, command.expectedVersion());
