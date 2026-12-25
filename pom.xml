@@ -14,5 +14,6 @@
   <name>Numou IT</name>
   <modules>
     <module>it-itsm-incident-domain</module>
+    <module>it-itsm-incident-application</module>
   </modules>
 </project>
