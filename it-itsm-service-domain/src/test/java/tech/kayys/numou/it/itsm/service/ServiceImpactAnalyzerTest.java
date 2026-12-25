@@ -1,0 +1,29 @@
+package tech.kayys.numou.it.itsm.service;
+
+import org.junit.jupiter.api.Test;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ServiceImpactAnalyzerTest {
+    @Test void traversesDependentsAndDetectsCyclesWithBoundedDepth() {
+        UUID tenant=UUID.randomUUID(), a=UUID.randomUUID(), b=UUID.randomUUID(), c=UUID.randomUUID();
+        var now=Instant.parse("2026-01-01T00:00:00Z");
+        var rels=List.of(
+            relationship(tenant,a,b,now), relationship(tenant,b,c,now), relationship(tenant,c,a,now));
+        var result=ServiceImpactAnalyzer.analyze(tenant,a,rels,2);
+        assertThat(result.impactedServiceDepths()).containsEntry(c,1).containsEntry(b,2);
+        assertThat(result.cycleDetected()).isTrue();
+        assertThat(result.depthLimited()).isTrue();
+    }
+    @Test void ignoresRelationshipsFromOtherTenants() {
+        UUID tenant=UUID.randomUUID(), other=UUID.randomUUID(), a=UUID.randomUUID(), b=UUID.randomUUID();
+        var result=ServiceImpactAnalyzer.analyze(tenant,b,List.of(relationship(other,a,b,Instant.now())),3);
+        assertThat(result.impactedServiceDepths()).isEmpty();
+    }
+    private static ConfigurationRelationship relationship(UUID tenant,UUID source,UUID target,Instant at) {
+        return new ConfigurationRelationship(UUID.randomUUID(),tenant,ConfigurationNodeRef.service(source,0),
+            ConfigurationNodeRef.service(target,0),ConfigurationRelationshipType.DEPENDS_ON,at,null,0);
+    }
+}
