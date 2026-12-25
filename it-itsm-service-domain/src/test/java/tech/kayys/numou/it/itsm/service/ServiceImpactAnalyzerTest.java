@@ -15,6 +15,14 @@ class ServiceImpactAnalyzerTest {
         var result=ServiceImpactAnalyzer.analyze(tenant,ConfigurationNodeRef.service(a,0),rels,2);
         assertThat(result.impactedNodes()).containsEntry(ConfigurationNodeRef.service(c,0),1).containsEntry(ConfigurationNodeRef.service(b,0),2);
         assertThat(result.cycleDetected()).isTrue();
+        assertThat(result.depthLimited()).isFalse();
+    }
+    @Test void reportsDepthTruncationWhenUnvisitedDependentsRemain() {
+        UUID tenant=UUID.randomUUID(), a=UUID.randomUUID(), b=UUID.randomUUID(), c=UUID.randomUUID();
+        var now=Instant.now();
+        var result=ServiceImpactAnalyzer.analyze(tenant,ConfigurationNodeRef.service(a,0),
+            List.of(relationship(tenant,b,a,now),relationship(tenant,c,b,now)),1);
+        assertThat(result.impactedNodes()).containsKey(ConfigurationNodeRef.service(b,0));
         assertThat(result.depthLimited()).isTrue();
     }
     @Test void nodeIdentityIgnoresSnapshotVersionButKeepsNodeType() {
