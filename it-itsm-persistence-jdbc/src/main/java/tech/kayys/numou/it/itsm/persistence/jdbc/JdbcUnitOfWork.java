@@ -41,7 +41,12 @@ public final class JdbcUnitOfWork implements UnitOfWork {
                     connection.rollback();
                     throw new IllegalStateException("ITSM transaction was marked rollback-only");
                 }
-                connection.commit();
+                try {
+                    connection.commit();
+                } catch (SQLException commitFailure) {
+                    rollback(connection, commitFailure);
+                    throw new JdbcPersistenceException("Unable to commit ITSM JDBC transaction", commitFailure);
+                }
                 return result;
             } catch (RuntimeException | Error failure) {
                 rollback(connection, failure);
