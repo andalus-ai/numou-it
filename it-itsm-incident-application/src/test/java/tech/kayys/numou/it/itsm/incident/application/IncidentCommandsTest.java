@@ -11,11 +11,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class IncidentCommandsTest {
     @Test
-    void registerRequiresIdempotencyAndFingerprint() {
-        assertThatThrownBy(() -> new IncidentCommands.Register(" ", "fingerprint",
-                "title", "description", "network", IncidentImpact.HIGH, IncidentUrgency.HIGH))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new IncidentCommands.Register("key", "",
+    void registerRequiresIdempotencyKey() {
+        assertThatThrownBy(() -> new IncidentCommands.Register(" ",
                 "title", "description", "network", IncidentImpact.HIGH, IncidentUrgency.HIGH))
                 .isInstanceOf(IllegalArgumentException.class);
     }
@@ -23,7 +20,7 @@ class IncidentCommandsTest {
     @Test
     void assignRequiresIncidentAndAssignee() {
         assertThatThrownBy(() -> new IncidentCommands.Assign(null, UUID.randomUUID(),
-                0, "key", "fingerprint")).isInstanceOf(NullPointerException.class);
+                0, "key")).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new IncidentCommands.Assign(UUID.randomUUID(), null,
                 0, "key", "fingerprint")).isInstanceOf(NullPointerException.class);
     }
