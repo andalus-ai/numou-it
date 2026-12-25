@@ -26,7 +26,7 @@ public final class ProblemApplicationService {
         Objects.requireNonNull(c); Objects.requireNonNull(cmd); authorization.requireCreate(c);
         return idempotency.execute(c.tenantId(), CREATE, cmd.idempotencyKey(), fingerprint(cmd), Problem.class,
             () -> unitOfWork.execute(() -> {
-                Problem p=Problem.open(UUID.randomUUID(), c.tenantId(), c.actorId(), clock.instant());
+                Problem p=Problem.open(UUID.randomUUID(), c.tenantId(), c.actorId(), cmd.rationale(), clock.instant());
                 record(c,p,"PROBLEM_OPENED"); repository.save(p,-1); return p;
             }));
     }
