@@ -12,14 +12,14 @@ class ServiceImpactAnalyzerTest {
         var now=Instant.parse("2026-01-01T00:00:00Z");
         var rels=List.of(
             relationship(tenant,a,b,now), relationship(tenant,b,c,now), relationship(tenant,c,a,now));
-        var result=ServiceImpactAnalyzer.analyze(tenant,a,rels,2);
-        assertThat(result.impactedServiceDepths()).containsEntry(c,1).containsEntry(b,2);
+        var result=ServiceImpactAnalyzer.analyze(tenant,ConfigurationNodeRef.service(a,0),rels,2);
+        assertThat(result.impactedNodes()).containsEntry(ConfigurationNodeRef.service(c,0),1).containsEntry(ConfigurationNodeRef.service(b,0),2);
         assertThat(result.cycleDetected()).isTrue();
         assertThat(result.depthLimited()).isTrue();
     }
     @Test void ignoresRelationshipsFromOtherTenants() {
         UUID tenant=UUID.randomUUID(), other=UUID.randomUUID(), a=UUID.randomUUID(), b=UUID.randomUUID();
-        var result=ServiceImpactAnalyzer.analyze(tenant,b,List.of(relationship(other,a,b,Instant.now())),3);
+        var result=ServiceImpactAnalyzer.analyze(tenant,ConfigurationNodeRef.service(b,0),List.of(relationship(other,a,b,Instant.now())),3);
         assertThat(result.impactedServiceDepths()).isEmpty();
     }
     private static ConfigurationRelationship relationship(UUID tenant,UUID source,UUID target,Instant at) {
