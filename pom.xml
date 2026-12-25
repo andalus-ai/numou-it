@@ -20,5 +20,7 @@
     <module>it-itsm-application-kernel</module>
     <module>it-itsm-problem-application</module>
     <module>it-itsm-change-application</module>
+    <module>it-itsm-service-domain</module>
+    <module>it-itsm-service-application</module>
   </modules>
 </project>
