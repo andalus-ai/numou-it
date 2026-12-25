@@ -14,6 +14,11 @@ Candidate capability areas (not a claim that these are implemented):
 
 Consume generic project lifecycle, work items, milestones, dependencies, scheduling and portfolio from [numou-project](https://github.com/andalus-ai/numou-project). Reuse canonical Identity/Security, Workforce, Document, Notification, Workflow, Asset and other Numou capabilities.
 
+## Architecture documents
+- [Capability ownership and domain boundaries](docs/architecture/IT-CAPABILITY-OWNERSHIP.md)
+- [Architecture decisions](docs/architecture/DECISIONS.md)
+- [Implementation roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md)
+
 ## Architecture rules
 - Specialize generic Project work items only through documented extension contracts; do not fork project identity or lifecycle.
 - Keep IT-specific state machines and invariants here.
