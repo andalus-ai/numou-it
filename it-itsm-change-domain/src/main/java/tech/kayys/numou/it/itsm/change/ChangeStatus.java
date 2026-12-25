@@ -1,0 +1,2 @@
+package tech.kayys.numou.it.itsm.change;
+public enum ChangeStatus { DRAFT, ASSESSED, AWAITING_APPROVAL, APPROVED, REJECTED, SCHEDULED, IMPLEMENTING, IMPLEMENTED, REVIEWED, CANCELLED }
