@@ -1,1 +1,33 @@
-# numou
+# Numou IT
+
+Industry-specific capabilities for software delivery, IT project execution and IT service management, built on the neutral Numou Project foundation.
+
+## Ownership
+
+This repository owns IT-specific workflows and domain rules, not generic project-management primitives.
+
+Candidate capability areas (not a claim that these are implemented):
+- Software delivery: product backlog, epics, stories, defects, sprint execution and delivery metrics.
+- Engineering delivery: repository/code-review references, build pipelines, release trains and deployment integrations.
+- IT service management: incidents, service requests, problems, change enablement and service-level policies.
+- Configuration and operations: service/component relationships, operational ownership and change impact.
+
+Consume generic project lifecycle, work items, milestones, dependencies, scheduling and portfolio from [numou-project](https://github.com/andalus-ai/numou-project). Reuse canonical Identity/Security, Workforce, Document, Notification, Workflow, Asset and other Numou capabilities.
+
+## Architecture rules
+- Specialize generic Project work items only through documented extension contracts; do not fork project identity or lifecycle.
+- Keep IT-specific state machines and invariants here.
+- Integrate through public APIs, SPI ports and versioned events; never reach into private classes or tables in another repository.
+- Keep integrations optional and independently deployable.
+- Preserve tenant isolation, actor authorization, idempotency, auditability and event reliability.
+- Distinguish source presence, Maven model validity, artifact publication and clean consumer verification.
+
+## Initial implementation sequence
+1. Inventory requirements and define bounded contexts/capability ownership.
+2. Define dependency on Project public contracts and extension points.
+3. Create domain/application/SPI/adapter modules only for validated capabilities.
+4. Add IT-specific persistence, migrations and contract tests.
+5. Add integration tests against a published Project contract fixture.
+6. Document deployment profiles and optional integrations.
+
+Do not create placeholder features merely to fill out a module tree.
