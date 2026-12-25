@@ -56,6 +56,7 @@ public final class Incident {
     }
 
     public void acknowledge(UUID actorId, Instant at) {
+        requireActor(actorId);
         requireStatus(IncidentStatus.NEW);
         acknowledgedAt = requireTime(at);
         status = IncidentStatus.ACKNOWLEDGED;
@@ -63,12 +64,14 @@ public final class Incident {
     }
 
     public void assign(UUID actorId, UUID assigneeId) {
+        requireActor(actorId);
         requireNotClosed();
         this.assigneeId = Objects.requireNonNull(assigneeId, "assigneeId");
         changed(actorId);
     }
 
     public void startInvestigation(UUID actorId) {
+        requireActor(actorId);
         if (status != IncidentStatus.ACKNOWLEDGED) {
             throw invalidTransition("start investigation");
         }
@@ -77,6 +80,7 @@ public final class Incident {
     }
 
     public void restoreService(UUID actorId, Instant at) {
+        requireActor(actorId);
         if (status != IncidentStatus.INVESTIGATING) {
             throw invalidTransition("restore service");
         }
@@ -86,6 +90,7 @@ public final class Incident {
     }
 
     public void resolve(UUID actorId, Instant at) {
+        requireActor(actorId);
         if (status != IncidentStatus.RESTORED) {
             throw invalidTransition("resolve");
         }
@@ -95,6 +100,7 @@ public final class Incident {
     }
 
     public void close(UUID actorId, Instant at) {
+        requireActor(actorId);
         if (status != IncidentStatus.RESOLVED) {
             throw invalidTransition("close");
         }
@@ -105,6 +111,7 @@ public final class Incident {
 
     public void reassess(UUID actorId, IncidentImpact impact, IncidentUrgency urgency,
                          IncidentPriorityPolicy policy) {
+        requireActor(actorId);
         requireNotClosed();
         this.impact = Objects.requireNonNull(impact, "impact");
         this.urgency = Objects.requireNonNull(urgency, "urgency");
@@ -128,8 +135,11 @@ public final class Incident {
         return new IncidentDomainException("Cannot " + action + " incident in state " + status);
     }
 
-    private void changed(UUID actorId) {
+    private static void requireActor(UUID actorId) {
         Objects.requireNonNull(actorId, "actorId");
+    }
+
+    private void changed(UUID actorId) {
         version++;
     }
 
