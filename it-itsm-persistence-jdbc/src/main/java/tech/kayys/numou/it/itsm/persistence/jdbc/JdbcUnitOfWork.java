@@ -29,36 +29,36 @@ public final class JdbcUnitOfWork implements UnitOfWork {
                 throw failure;
             }
         }
+
         try (Connection connection = dataSource.getConnection()) {
             boolean previousAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             TransactionState transaction = new TransactionState();
             state.set(transaction);
-            transactionContext.bind(connection);
+            boolean bound = false;
             try {
+                transactionContext.bind(connection);
+                bound = true;
                 T result = work.get();
                 if (transaction.rollbackOnly) {
-                    connection.rollback();
                     throw new IllegalStateException("ITSM transaction was marked rollback-only");
                 }
-                try {
-                    connection.commit();
-                } catch (SQLException commitFailure) {
-                    rollback(connection, commitFailure);
-                    throw new JdbcPersistenceException("Unable to commit ITSM JDBC transaction", commitFailure);
-                }
+                connection.commit();
                 return result;
+            } catch (SQLException failure) {
+                rollback(connection, failure);
+                throw new JdbcPersistenceException("ITSM JDBC transaction failed", failure);
             } catch (RuntimeException | Error failure) {
                 rollback(connection, failure);
                 throw failure;
             } finally {
-                transactionContext.unbind();
+                if (bound) transactionContext.unbind();
                 state.remove();
                 try { connection.setAutoCommit(previousAutoCommit); }
                 catch (SQLException ignored) { /* Closing the connection is the final cleanup boundary. */ }
             }
         } catch (SQLException e) {
-            throw new JdbcPersistenceException("ITSM JDBC transaction failed", e);
+            throw new JdbcPersistenceException("Unable to open ITSM JDBC transaction", e);
         }
     }
 
