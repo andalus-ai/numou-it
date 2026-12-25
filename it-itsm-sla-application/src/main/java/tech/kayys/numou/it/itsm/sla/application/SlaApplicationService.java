@@ -21,8 +21,8 @@ public final class SlaApplicationService {
    repository.save(s,-1);record(c,s,"SLA_CLOCK_STARTED");return s;
   }));
  }
- public SlaClock recordResponse(ExecutionContext c,SlaCommands.Record cmd){return mutate(c,cmd,"itsm.sla.response",SlaClock::recordResponse,"SLA_RESPONSE_RECORDED");}
- public SlaClock recordResolution(ExecutionContext c,SlaCommands.Record cmd){return mutate(c,cmd,"itsm.sla.resolution",SlaClock::recordResolution,"SLA_RESOLUTION_RECORDED");}
+ public SlaClock recordResponse(ExecutionContext c,SlaCommands.Record cmd){return mutate(c,cmd,"itsm.sla.response",s->s.recordResponse(clock.instant()),"SLA_RESPONSE_RECORDED");}
+ public SlaClock recordResolution(ExecutionContext c,SlaCommands.Record cmd){return mutate(c,cmd,"itsm.sla.resolution",s->s.recordResolution(clock.instant()),"SLA_RESOLUTION_RECORDED");}
  public SlaClock evaluate(ExecutionContext c,SlaCommands.Evaluate cmd){
   key(cmd.idempotencyKey());return idempotency.execute(c.tenantId(),"itsm.sla.evaluate",cmd.idempotencyKey(),fp(cmd),SlaClock.class,()->unit.execute(()->{
    SlaClock s=repository.find(c.tenantId(),cmd.clockId()).orElseThrow(()->new IllegalArgumentException("SLA clock not found"));
