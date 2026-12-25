@@ -1,6 +1,6 @@
 # Numou IT Implementation Roadmap
 
-Status: proposed sequence
+Status: active implementation sequence
 Date: 2026-12-25
 
 This roadmap deliberately sequences domain design before implementation. It does not imply that all listed capabilities must become separate modules.
@@ -110,7 +110,27 @@ Exit criteria:
 - Change collision/calendar policy and concurrency tests.
 - Auditable approvals and immutable decision history.
 
-## M06 — Service portfolio and configuration relationships
+## M06 — Problem and change application boundaries
+Status: initial framework-neutral application services implemented.
+
+Implemented:
+- Shared ITSM application kernel for trusted tenant/actor context and transactional unit-of-work, idempotency, audit and event ports.
+- Problem use cases for opening, linking tenant-visible incidents, investigation, root-cause/workaround documentation, known-error marking, resolution and closure.
+- Change use cases for proposal, assessment, problem linking, approval request, approval/rejection, scheduling, implementation evidence, review and cancellation.
+- Tenant-scoped repository ports, authorization checks, optimistic version checks, server-derived idempotency fingerprints and policy ports for approval separation-of-duties and change-window availability.
+
+Remaining:
+- Persist immutable approval/rejection decision history in the Change aggregate.
+- Add focused application tests for tenant isolation, denied authorization, idempotent replay, stale versions, rollback and policy enforcement.
+- Refactor Incident application to consume the shared application kernel rather than retain its original local execution-context/port definitions.
+- Ensure adapters implement audit and outbox append in the same transaction as aggregate persistence.
+
+Exit criteria:
+- All Problem and Change commands have application-level authorization, tenant-scoped access, idempotency and concurrency tests.
+- Approval/rejection evidence is immutable and attributable.
+- Incident, Problem and Change share the same trusted execution-context and transaction conventions.
+
+## M07 — Service portfolio and configuration relationships
 - Define service and service-offering ownership.
 - Model service dependencies and configuration relationships.
 - Reference Asset records; do not duplicate asset master data.
@@ -121,7 +141,7 @@ Exit criteria:
 - No hidden cross-repository joins.
 - Impact analysis tests for cycles, stale references and tenant isolation.
 
-## M07 — Release and operational readiness governance
+## M08 — Release and operational readiness governance
 - Own release approval, risk acceptance, change-window alignment, rollback readiness and operational acceptance.
 - Consume repository/build/deployment evidence from Numou Developer.
 - Keep provider-specific integrations and execution adapters outside the IT domain.
@@ -131,7 +151,7 @@ Exit criteria:
 - Approval and policy tests.
 - Evidence provenance and replay-safe ingestion.
 
-## M08 — Service-level management and reporting
+## M09 — Service-level management and reporting
 - Define service calendars, SLO/SLA policy, measurement windows and breach evaluation.
 - Consume measurements from supported observability/telemetry sources.
 - Keep raw telemetry and time-series storage outside this repository.
@@ -141,7 +161,7 @@ Exit criteria:
 - Reproducible breach calculations and policy versioning.
 - Data retention and privacy requirements documented.
 
-## M09 — Runtime adapters and product composition
+## M10 — Runtime adapters and product composition
 Only after domain contracts stabilize:
 - add Quarkus 4.x adapters using the shared Numou platform;
 - add PostgreSQL persistence and migrations;
