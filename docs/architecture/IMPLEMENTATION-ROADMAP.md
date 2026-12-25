@@ -122,7 +122,7 @@ Implemented:
 Remaining:
 - Persist immutable approval/rejection decision history in the Change aggregate.
 - Add focused application tests for tenant isolation, denied authorization, idempotent replay, stale versions, rollback and policy enforcement.
-- Refactor Incident application to consume the shared application kernel rather than retain its original local execution-context/port definitions.
+- Refactor Incident application to consume the shared application kernel rather than retain its original local execution-context/port definitions. (M11 in progress.)
 - Ensure adapters implement audit and outbox append in the same transaction as aggregate persistence.
 
 Exit criteria:
