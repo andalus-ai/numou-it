@@ -185,14 +185,27 @@ Exit criteria:
 - No provider SDKs or deployment execution in Numou IT.
 
 ## M09 — Service-level management and reporting
-- Define service calendars, SLO/SLA policy, measurement windows and breach evaluation.
-- Consume measurements from supported observability/telemetry sources.
-- Keep raw telemetry and time-series storage outside this repository.
+Status: initial SLA policy, business-calendar and application foundation implemented.
+
+Implemented:
+- Tenant/service-scoped SLA policy with effective intervals, version and priority-specific response/resolution targets.
+- Explicit IANA-zone business calendar with weekly hours and local-date holiday handling.
+- Business-minute deadline calculation and elapsed business-time calculation.
+- SLA clock snapshots policy identity/version and response/resolution deadlines.
+- Independent response/resolution recording and deterministic breach evaluation.
+- Application ports for incident/service reference validation, policy/calendar lookup, authorization, tenant-scoped persistence, idempotency, audit/events and deduplicated breach reporting.
+
+Remaining:
+- Add pause/suspension intervals and customer-wait exclusions.
+- Add availability SLO windows and normalized measurement aggregation.
+- Support split shifts, overnight hours and calendar exceptions.
+- Add DST/property-based tests and broad application tests.
+- Persist immutable policy/calendar snapshots and retention/privacy rules.
 
 Exit criteria:
-- Time-zone/calendar correctness tests.
+- Time-zone/calendar correctness tests, including DST boundaries.
 - Reproducible breach calculations and policy versioning.
-- Data retention and privacy requirements documented.
+- Tenant-safe, replay-safe breach reporting and documented data retention/privacy requirements.
 
 ## M10 — Runtime adapters and product composition
 Only after domain contracts stabilize:

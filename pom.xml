@@ -24,5 +24,7 @@
     <module>it-itsm-service-application</module>
     <module>it-itsm-release-domain</module>
     <module>it-itsm-release-application</module>
+    <module>it-itsm-sla-domain</module>
+    <module>it-itsm-sla-application</module>
   </modules>
 </project>
