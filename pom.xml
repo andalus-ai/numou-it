@@ -26,5 +26,6 @@
     <module>it-itsm-release-application</module>
     <module>it-itsm-sla-domain</module>
     <module>it-itsm-sla-application</module>
+    <module>it-itsm-persistence-jdbc</module>
   </modules>
 </project>

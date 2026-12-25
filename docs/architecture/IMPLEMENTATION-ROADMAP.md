@@ -208,11 +208,18 @@ Exit criteria:
 - Tenant-safe, replay-safe breach reporting and documented data retention/privacy requirements.
 
 ## M10 — Runtime adapters and product composition
-Only after domain contracts stabilize:
-- add Quarkus 4.x adapters using the shared Numou platform;
-- add PostgreSQL persistence and migrations;
-- add REST/event adapters as required;
-- support standalone and modular composition profiles;
-- add Testcontainers and consumer contract tests.
+Status: initial JDBC transaction foundation implemented; runtime composition and provider adapters remain outstanding.
 
-Do not create every candidate Maven module up front. Start with the smallest coherent vertical slice and split modules when independent lifecycle, persistence, release cadence or composition needs justify it.
+Implemented:
+- JDBC unit-of-work adapter with nested transaction participation and rollback-only propagation.
+- Shared connection context for ITSM repositories, audit append and transactional outbox append.
+- PostgreSQL migration for tenant-qualified audit and outbox envelopes.
+
+Remaining:
+- Add tenant-qualified aggregate repositories and migration execution wiring.
+- Add outbox claiming, leases, retry/backoff and publication adapter using shared Numou event contracts.
+- Add Quarkus 4.x bootstrap/REST/security integration after validating shared runtime and security adapter APIs.
+- Add standalone and modular-monolith composition profiles.
+- Add Testcontainers rollback, concurrency, migration and outbox contract tests.
+
+Do not create every candidate Maven module up front. Split adapters only when independent lifecycle, persistence, release cadence or composition needs justify it.
