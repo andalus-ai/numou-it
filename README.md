@@ -31,3 +31,8 @@ Consume generic project lifecycle, work items, milestones, dependencies, schedul
 6. Document deployment profiles and optional integrations.
 
 Do not create placeholder features merely to fill out a module tree.
+
+
+## Project extension integration
+
+Consume the published public SPI from [Numou Project](https://github.com/andalus-ai/numou-project) only after verifying artifact publication and clean external Maven resolution. IT owns backlog, sprint, release, deployment, incident, problem, service-request and change-management state. Project owns generic project identity and lifecycle. Use a neutral project-to-extension resource reference; never add IT-specific fields to Project aggregates, import Project private implementation classes, or share persistence tables. Removing a link must not cascade-delete an IT resource. Tenant and actor authorization must use trusted runtime context.
