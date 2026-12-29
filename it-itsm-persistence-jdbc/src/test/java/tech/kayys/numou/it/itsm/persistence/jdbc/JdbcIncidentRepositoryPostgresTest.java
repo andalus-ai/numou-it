@@ -41,6 +41,11 @@ class JdbcIncidentRepositoryPostgresTest {
         dataSource.setURL(POSTGRES.getJdbcUrl());
         dataSource.setUser(POSTGRES.getUsername());
         dataSource.setPassword(POSTGRES.getPassword());
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {
+            s.execute("TRUNCATE TABLE itsm_incident, itsm_audit_record, itsm_outbox_event");
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to reset PostgreSQL integration-test schema", e);
+        }
         transactions = new JdbcTransactionContext();
         unitOfWork = new JdbcUnitOfWork(dataSource, transactions);
         incidents = new JdbcIncidentRepository(transactions);
