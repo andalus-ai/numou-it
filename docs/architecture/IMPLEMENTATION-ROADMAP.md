@@ -246,3 +246,25 @@ Exit criteria:
 - Cross-tenant reads and writes are impossible through repository APIs and SQL predicates.
 - Concurrent updates fail deterministically without partial audit/outbox writes.
 - A clean consumer build applies migrations and passes PostgreSQL integration tests.
+
+
+## M13 — PostgreSQL incident integration verification
+
+Status: Testcontainers integration suite authored; execution pending Docker-enabled CI.
+
+Implemented:
+- Test-scoped PostgreSQL, Flyway and Testcontainers dependencies.
+- Real PostgreSQL migration verification for V001 and V002.
+- Tenant-isolation coverage for incident lookup.
+- Optimistic-lock coverage for stale expected versions.
+- Atomic rollback coverage across incident, audit and outbox writes through one JDBC unit of work.
+
+Remaining:
+- Run the persistence module tests in Docker-enabled CI and resolve failures.
+- Add concurrent two-connection update tests, migration compatibility fixtures and malformed persisted-row coverage.
+- Verify migration behavior under the selected Quarkus runtime.
+
+Exit criteria:
+- PostgreSQL integration suite passes in CI.
+- Migrations apply cleanly to an empty database.
+- Tenant isolation, optimistic concurrency and cross-table rollback are demonstrated against PostgreSQL.
